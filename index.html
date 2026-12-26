@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Первая молекула</title>
+<meta name="theme-color" content="#08151b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Эволюция">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="Игра-кликер об эволюции: от первой самовоспроизводящейся молекулы до клетки и царств жизни. Игрок копит очки, покупает улучшения, роняет метеориты на вращающуюся планету и переживает катастрофы.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6eeec;--row:#fff;--ink:#10262c;--dim:#4d666b;--sea:#14758a;--ore:#a4600f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#08151b;--row:#10242c;--ink:#e3efea;--dim:#8fa9aa;--sea:#53bccb;--ore:#eaa650;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#08151b;--row:#10242c;--ink:#e3efea;--dim:#8fa9aa;--sea:#53bccb;--ore:#eaa650;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 "Alegreya Sans",sans-serif}
+main{max-width:520px;margin:auto;padding:0 12px 24px}
+#sky{background:#02070b;color:#e3efea;text-align:center;border-radius:0 0 50% 50%/0 0 28px 28px;padding:8px 0 16px}
+h2{margin:0;font:700 20px Alegreya,serif}input,select{font:inherit;width:100%;box-sizing:border-box;padding:8px;margin:4px 0 10px;background:var(--row);color:var(--ink);border:1px solid var(--dim);border-radius:8px}summary{padding:10px 0;cursor:pointer;font-weight:700}li{overflow-wrap:anywhere}
+h1{font:700 34px Alegreya,serif;margin:0}
+canvas{width:min(70vw,280px);aspect-ratio:1;cursor:pointer}
+button{font:inherit;color:var(--ink);background:var(--row);border:1px solid transparent;border-radius:8px;padding:9px 12px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:2px solid var(--ore)}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.up{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;margin-top:6px}
+.up small{display:block;color:var(--dim)}
+.up b:last-child{color:var(--ore);white-space:nowrap}
+#mut{width:100%;background:var(--ore);color:var(--bg);font-weight:700}
+#msg{color:var(--sea);min-height:22px;margin:6px 0}
+[hidden]{display:none!important}
+</style></head><body><main>
+<div id="sky"><h2 id="pn"></h2><h1 id="pts">0</h1><div id="rate"></div><canvas id="c" width="200" height="200" aria-label="Планета: нажмите, чтобы получить очки"></canvas><div id="res"></div></div>
+<div id="start"><p data-t="3"></p><p><b>Кремний: самая спокойная, расслабленная версия. Углерод: динамичная, с эпохами.</b></p><div class="acts"><button data-b="0" data-t="4"></button><button data-b="1" data-t="5"></button></div></div>
+<div id="game" hidden>
+<div class="acts"><button id="ice" data-t="6"></button><button id="ore" data-t="7"></button><button id="cat" data-t="8"></button></div>
+<button id="share" style="width:100%;margin-bottom:6px"></button><button id="mut" hidden data-t="9"></button>
+<div id="msg" role="status"></div>
+<div id="list"></div>
+</div>
+<details><summary data-t="23"></summary><label><span data-t="24"></span><select id="lang"></select></label><label><span data-t="25"></span><input id="name" maxlength="24"></label><p id="stats" style="white-space:pre-line"></p><h3 data-t="33"></h3><p id="norank"></p><ol id="rank"></ol><button id="reset" data-t="10"></button></details><p style="text-align:center;color:var(--dim)">©Turilov Aleksei</p></main>
+<script>
+const NAMES=[["РНК-репликатор","Длиннее цепь","Быстрее копирование","Стойкость молекулы","Двойная цепь","Колония молекул","Разделение ролей","Капля жира","Обмен веществ","Первая клетка","Вирусы","Симбионты","Колония клеток","Специализация клеток","Бактерии","Растения","Грибы","Животные"],
+["Кристаллическая матрица","Длиннее решётка","Быстрее рост копий","Термостойкость","Двойной слой","Друза матриц","Разделение ролей","Минеральная оболочка","Обмен энергией","Первая кремниевая клетка","Кристаллофаги","Симбионты","Колония клеток","Специализация клеток","Каменные маты","Стеклянные леса","Кремниевые грибницы","Кремниевые звери"]];
+const T={"ru": ["Русский", "очков в секунду", "Нажимайте на планету.", "Из чего возникнет жизнь?", "Углерод", "Кремний", "Ледяной метеорит", "Металлический метеорит", "Катастрофа", "Удачная мутация! Забрать", "Начать заново", "Нажмите ещё раз, чтобы стереть прогресс.", "Вода", "Металлы", "Зона возрождения, с", "Нужно металлов", "Уровень", "Доход в секунду", "Пока вас не было", "Океан вырос.", "Получены тяжёлые элементы.", "Катастрофа: доход ниже, улучшения дешевле.", "Мутация закрепилась", "Настройки и статистика", "Язык", "Название планеты", "Ваш ID", "Заработано", "Потрачено", "Куплено уровней", "Нажатий", "Метеоритов", "Катастроф", "Рейтинг по потраченным очкам", "Общий рейтинг здесь недоступен.", "В рейтинге пока никого.", "вы", "Гея"], "en": ["English", "points per second", "Tap the planet.", "What will life be made of?", "Carbon", "Silicon", "Ice meteorite", "Metal meteorite", "Catastrophe", "Lucky mutation! Claim", "Start over", "Tap again to erase progress.", "Water", "Metals", "Rebirth zone, s", "Metals needed", "Level", "Income per second", "While you were away", "The ocean grew.", "Heavy elements received.", "Catastrophe: less income, cheaper upgrades.", "Mutation fixed", "Settings and stats", "Language", "Planet name", "Your ID", "Earned", "Spent", "Levels bought", "Taps", "Meteorites", "Catastrophes", "Ranking by points spent", "The shared ranking is unavailable here.", "Nobody ranked yet.", "you", "Gaia"], "no": ["Norsk", "poeng per sekund", "Trykk på planeten.", "Hva skal livet bygges av?", "Karbon", "Silisium", "Ismeteoritt", "Metallmeteoritt", "Katastrofe", "Heldig mutasjon! Hent", "Start på nytt", "Trykk igjen for å slette fremgangen.", "Vann", "Metaller", "Gjenfødelsessone, s", "Metaller kreves", "Nivå", "Inntekt per sekund", "Mens du var borte", "Havet vokste.", "Tunge grunnstoffer mottatt.", "Katastrofe: lavere inntekt, billigere oppgraderinger.", "Mutasjonen festet seg", "Innstillinger og statistikk", "Språk", "Planetens navn", "Din ID", "Tjent", "Brukt", "Kjøpte nivåer", "Trykk", "Meteoritter", "Katastrofer", "Rangering etter brukte poeng", "Felles rangering er ikke tilgjengelig her.", "Ingen på listen ennå.", "deg", "Gaia"], "et": ["Eesti", "punkti sekundis", "Puuduta planeeti.", "Millest tekib elu?", "Süsinik", "Räni", "Jäämeteoriit", "Metallmeteoriit", "Katastroof", "Õnnelik mutatsioon! Võta", "Alusta uuesti", "Puuduta uuesti, et kustutada.", "Vesi", "Metallid", "Taassünni tsoon, s", "Vaja metalle", "Tase", "Tulu sekundis", "Teie äraolekul", "Ookean kasvas.", "Saadi raskeid elemente.", "Katastroof: tulu väiksem, uuendused odavamad.", "Mutatsioon kinnistus", "Seaded ja statistika", "Keel", "Planeedi nimi", "Sinu ID", "Teenitud", "Kulutatud", "Ostetud tasemeid", "Puudutusi", "Meteoriite", "Katastroofe", "Edetabel kulutatud punktide järgi", "Ühine edetabel pole siin saadaval.", "Edetabel on tühi.", "sina", "Gaia"], "uk": ["Українська", "очок за секунду", "Натискайте на планету.", "З чого виникне життя?", "Вуглець", "Кремній", "Крижаний метеорит", "Металевий метеорит", "Катастрофа", "Вдала мутація! Забрати", "Почати заново", "Натисніть ще раз, щоб стерти прогрес.", "Вода", "Метали", "Зона відродження, с", "Потрібно металів", "Рівень", "Дохід за секунду", "Поки вас не було", "Океан виріс.", "Отримано важкі елементи.", "Катастрофа: дохід менший, покращення дешевші.", "Мутація закріпилася", "Налаштування і статистика", "Мова", "Назва планети", "Ваш ID", "Зароблено", "Витрачено", "Куплено рівнів", "Натискань", "Метеоритів", "Катастроф", "Рейтинг за витраченими очками", "Спільний рейтинг тут недоступний.", "У рейтингу ще нікого.", "ви", "Гея"]};
+const NN={ru:NAMES,en:[["RNA replicator", "Longer strand", "Faster copying", "Molecule stability", "Double strand", "Molecule colony", "Division of roles", "Fat droplet", "Metabolism", "First cell", "Viruses", "Symbionts", "Cell colony", "Cell specialization", "Bacteria", "Plants", "Fungi", "Animals"], ["Crystal template", "Longer lattice", "Faster growth", "Heat resistance", "Double layer", "Template cluster", "Division of roles", "Mineral shell", "Energy exchange", "First silicon cell", "Crystal eaters", "Symbionts", "Cell colony", "Cell specialization", "Stone mats", "Glass forests", "Silicon mycelium", "Silicon beasts"]],no:[["RNA-replikator", "Lengre tråd", "Raskere kopiering", "Stabilitet", "Dobbel tråd", "Molekylkoloni", "Rollefordeling", "Fettdråpe", "Stoffskifte", "Første celle", "Virus", "Symbionter", "Cellekoloni", "Spesialisering", "Bakterier", "Planter", "Sopp", "Dyr"], ["Krystallmatrise", "Lengre gitter", "Raskere vekst", "Varmebestandighet", "Dobbelt lag", "Matriseklynge", "Rollefordeling", "Mineralskall", "Energiutveksling", "Første silisiumcelle", "Krystalletere", "Symbionter", "Cellekoloni", "Spesialisering", "Steinmatter", "Glasskoger", "Silisiummycel", "Silisiumdyr"]],et:[["RNA-replikaator", "Pikem ahel", "Kiirem kopeerimine", "Püsivus", "Kaksikahel", "Molekulide koloonia", "Rollide jaotus", "Rasvatilk", "Ainevahetus", "Esimene rakk", "Viirused", "Sümbiondid", "Rakukoloonia", "Spetsialiseerumine", "Bakterid", "Taimed", "Seened", "Loomad"], ["Kristallmaatriks", "Pikem võre", "Kiirem kasv", "Kuumakindlus", "Kaksikkiht", "Maatriksite kobar", "Rollide jaotus", "Mineraalkest", "Energiavahetus", "Esimene ränirakk", "Kristallisööjad", "Sümbiondid", "Rakukoloonia", "Spetsialiseerumine", "Kivimatid", "Klaasmetsad", "Räniseeneniidistik", "Ränloomad"]],uk:[["РНК-реплікатор", "Довший ланцюг", "Швидше копіювання", "Стійкість молекули", "Подвійний ланцюг", "Колонія молекул", "Розподіл ролей", "Крапля жиру", "Обмін речовин", "Перша клітина", "Віруси", "Симбіонти", "Колонія клітин", "Спеціалізація клітин", "Бактерії", "Рослини", "Гриби", "Тварини"], ["Кристалічна матриця", "Довша ґратка", "Швидший ріст", "Термостійкість", "Подвійний шар", "Друза матриць", "Розподіл ролей", "Мінеральна оболонка", "Обмін енергією", "Перша кремнієва клітина", "Кристалофаги", "Симбіонти", "Колонія клітин", "Спеціалізація клітин", "Кам'яні мати", "Скляні ліси", "Кремнієві грибниці", "Кремнієві звірі"]]};
+T.pl=["Polski", "punktów na sekundę", "Dotknij planety.", "Z czego powstanie życie?", "Węgiel", "Krzem", "Lodowy meteoryt", "Metalowy meteoryt", "Katastrofa", "Udana mutacja! Odbierz", "Zacznij od nowa", "Dotknij ponownie, aby usunąć postęp.", "Woda", "Metale", "Strefa odrodzenia, s", "Potrzebne metale", "Poziom", "Dochód na sekundę", "Podczas twojej nieobecności", "Ocean urósł.", "Otrzymano ciężkie pierwiastki.", "Katastrofa: mniejszy dochód, tańsze ulepszenia.", "Mutacja utrwalona", "Ustawienia i statystyki", "Język", "Nazwa planety", "Twoje ID", "Zdobyte", "Wydane", "Kupione poziomy", "Dotknięcia", "Meteoryty", "Katastrofy", "Ranking według wydanych punktów", "Wspólny ranking jest tu niedostępny.", "Ranking jest pusty.", "ty", "Gaja"];NN.pl=[["Replikator RNA", "Dłuższa nić", "Szybsze kopiowanie", "Trwałość cząsteczki", "Podwójna nić", "Kolonia cząsteczek", "Podział ról", "Kropla tłuszczu", "Metabolizm", "Pierwsza komórka", "Wirusy", "Symbionty", "Kolonia komórek", "Specjalizacja komórek", "Bakterie", "Rośliny", "Grzyby", "Zwierzęta"], ["Matryca krystaliczna", "Dłuższa sieć", "Szybszy wzrost", "Odporność na ciepło", "Podwójna warstwa", "Skupisko matryc", "Podział ról", "Powłoka mineralna", "Wymiana energii", "Pierwsza komórka krzemowa", "Krystalofagi", "Symbionty", "Kolonia komórek", "Specjalizacja komórek", "Maty kamienne", "Szklane lasy", "Grzybnie krzemowe", "Krzemowe zwierzęta"]];
+const L=i=>T[S.lang][i];
+const METAL=[0,0,0,0,0,0,0,1,2,4,4,4,6,8,8,11,11,15];
+const E={"ru": "Губки,Медузы,Кораллы,Черви,Моллюски,Трилобиты,Рыбы,Акулы,Кистепёрые рыбы,Насекомые,Амфибии,Рептилии,Морские ящеры,Травоядные динозавры,Хищные динозавры,Тираннозавры,Птерозавры,Птицы,Первые млекопитающие,Грызуны,Травоядные гиганты,Киты,Косатки,Волки,Саблезубые кошки,Мамонты,Медведи,Приматы,Человекообразные,Древние люди,Разум", "en": "Sponges,Jellyfish,Corals,Worms,Molluscs,Trilobites,Fish,Sharks,Lobe-finned fish,Insects,Amphibians,Reptiles,Marine reptiles,Plant-eating dinosaurs,Predatory dinosaurs,Tyrannosaurs,Pterosaurs,Birds,Early mammals,Rodents,Giant herbivores,Whales,Orcas,Wolves,Sabre-toothed cats,Mammoths,Bears,Primates,Apes,Early humans,Mind", "no": "Svamper,Maneter,Koraller,Ormer,Bløtdyr,Trilobitter,Fisk,Haier,Kvastfinnefisk,Insekter,Amfibier,Krypdyr,Havøgler,Planteetende dinosaurer,Rovdinosaurer,Tyrannosaurer,Flygeøgler,Fugler,Tidlige pattedyr,Gnagere,Kjempeplanteetere,Hvaler,Spekkhoggere,Ulver,Sabeltannkatter,Mammuter,Bjørner,Primater,Menneskeaper,Urmennesker,Fornuft", "et": "Käsnad,Meduusid,Korallid,Ussid,Limused,Trilobiidid,Kalad,Haid,Vihtuimsed,Putukad,Kahepaiksed,Roomajad,Meresisalikud,Taimtoidulised dinosaurused,Röövdinosaurused,Türannosaurused,Lendsisalikud,Linnud,Esimesed imetajad,Närilised,Hiidtaimtoidulised,Vaalad,Mõõkvaalad,Hundid,Mõõkhambulised kaslased,Mammutid,Karud,Primaadid,Inimahvid,Ürginimesed,Mõistus", "uk": "Губки,Медузи,Корали,Черви,Молюски,Трилобіти,Риби,Акули,Кистепері риби,Комахи,Амфібії,Рептилії,Морські ящери,Травоїдні динозаври,Хижі динозаври,Тиранозаври,Птерозаври,Птахи,Перші ссавці,Гризуни,Травоїдні велетні,Кити,Косатки,Вовки,Шаблезубі коти,Мамонти,Ведмеді,Примати,Людиноподібні,Давні люди,Розум", "pl": "Gąbki,Meduzy,Koralowce,Robaki,Mięczaki,Trylobity,Ryby,Rekiny,Ryby trzonopłetwe,Owady,Płazy,Gady,Gady morskie,Dinozaury roślinożerne,Dinozaury drapieżne,Tyranozaury,Pterozaury,Ptaki,Pierwsze ssaki,Gryzonie,Olbrzymi roślinożercy,Wieloryby,Orki,Wilki,Koty szablozębne,Mamuty,Niedźwiedzie,Naczelne,Małpy człekokształtne,Pierwsi ludzie,Rozum"};
+for(const k in E){const a=E[k].split(",");NN[k][0].push(...a);NN[k][1].push(...a.map((x,i)=>i<30?"Si: "+x:x))}
+Object.assign(T,{"ja": ["日本語", "ポイント/秒", "惑星をタップ。", "生命は何からできる？", "炭素", "ケイ素", "氷の隕石", "金属の隕石", "大災害", "幸運な突然変異！受け取る", "最初から", "もう一度タップすると消去します。", "水", "金属", "再生ゾーン（秒）", "必要な金属", "レベル", "毎秒の収入", "留守の間に", "海が広がりました。", "重元素を獲得しました。", "大災害：収入減、強化は割安。", "突然変異が定着", "設定と統計", "言語", "惑星の名前", "あなたのID", "獲得", "消費", "購入レベル", "タップ数", "隕石", "大災害", "消費ポイントランキング", "共有ランキングは利用できません。", "まだ誰もいません。", "あなた", "ガイア"]});
+Object.assign(NN,{"ja": [["RNA複製子", "長い鎖", "高速コピー", "分子の安定性", "二本鎖", "分子コロニー", "役割分担", "脂肪滴", "代謝", "最初の細胞", "ウイルス", "共生体", "細胞コロニー", "細胞の分化", "細菌", "植物", "菌類", "動物", "海綿", "クラゲ", "サンゴ", "蠕虫", "軟体動物", "三葉虫", "魚類", "サメ", "肉鰭類", "昆虫", "両生類", "爬虫類", "海生爬虫類", "草食恐竜", "肉食恐竜", "ティラノサウルス", "翼竜", "鳥類", "初期の哺乳類", "齧歯類", "巨大草食獣", "クジラ", "シャチ", "オオカミ", "サーベルタイガー", "マンモス", "クマ", "霊長類", "類人猿", "原始人類", "知性"], ["結晶の鋳型", "長い格子", "高速成長", "耐熱性", "二重層", "鋳型クラスター", "役割分担", "鉱物の殻", "エネルギー交換", "最初のケイ素細胞", "結晶食い", "共生体", "細胞コロニー", "細胞の分化", "石のマット", "ガラスの森", "ケイ素菌糸", "ケイ素獣", "Si: 海綿", "Si: クラゲ", "Si: サンゴ", "Si: 蠕虫", "Si: 軟体動物", "Si: 三葉虫", "Si: 魚類", "Si: サメ", "Si: 肉鰭類", "Si: 昆虫", "Si: 両生類", "Si: 爬虫類", "Si: 海生爬虫類", "Si: 草食恐竜", "Si: 肉食恐竜", "Si: ティラノサウルス", "Si: 翼竜", "Si: 鳥類", "Si: 初期の哺乳類", "Si: 齧歯類", "Si: 巨大草食獣", "Si: クジラ", "Si: シャチ", "Si: オオカミ", "Si: サーベルタイガー", "Si: マンモス", "Si: クマ", "Si: 霊長類", "Si: 類人猿", "Si: 原始人類", "知性"]]});
+for(let k=0;k<31;k++)METAL.push(15+Math.floor(k/3));
+const P=i=>i<18?6**i:6**17*3.7**(i-17),KEY="evo1";
+const $=id=>document.getElementById(id);
+let S=fresh(),mutAt=Date.now()+40000,armed=0;
+function fresh(){return{water:50,lang:"ru",name:"",pid:"GEA-"+Math.random().toString(36).slice(2,8).toUpperCase(),s:{e:0,s:0,b:0,t:0,m:0,c:0},b:-1,p:0,l:Array(METAL.length).fill(0),w:0,m:0,cd:{ice:0,ore:0,cat:0},cat:0,t:Date.now()}}
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.lang==="zh")d.lang="en";if(d&&d.l){S=Object.assign(S,d);if(d.water===undefined)S.water=Math.min(90,50+2*(d.w||0));while(S.l.length<METAL.length)S.l.push(0)}}catch(e){}
+const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const fmt=n=>{if(n<1000)return String(Math.floor(n*10)/10);const u=["","тыс","млн","млрд","трлн"],i=Math.floor(Math.log10(n)/3);return i<5?(n/1000**i).toFixed(2)+" "+u[i]:n.toExponential(2)};
+const inc=i=>.2*4**i*S.l[i]*2**Math.floor(S.l[i]/25);
+const rate=()=>S.l.reduce((a,_,i)=>a+inc(i),0)*wm()*(Date.now()<S.cat?.7:1);
+const cost=i=>10*P(i)*1.15**S.l[i]*(Date.now()<S.cat?.75:1);
+const open=i=>!i||S.l[i]>0||S.l[i-1]>=5;
+const gain=g=>{S.p+=g;S.s.e+=g};
+const dry=ms=>{S.water=Math.max(10,S.water-20*ms/864e5)};
+const wm=()=>S.water<=70?.5+(S.water-10)*.7/60:1.2-(S.water-70)*.01;
+const say=t=>$("msg").textContent=t;
+if(S.b>=0){dry(Date.now()-S.t);const s=Math.min((Date.now()-S.t)/1000,28800),g=rate()*s*.5;if(g>1){gain(g);say(L(18)+": +"+fmt(g))}}
+const rows=NAMES[0].map((_,i)=>{const b=document.createElement("button");b.className="up";b.onclick=()=>{const c=cost(i);if(S.p>=c&&S.m>=METAL[i]){S.p-=c;S.l[i]++;S.s.s+=c;S.s.b++;draw();save()}};$("list").append(b);return b});
+function texts(){document.documentElement.lang=S.lang;document.querySelectorAll("[data-t]").forEach(e=>{const v=L(+e.dataset.t);if(e.textContent!==v)e.textContent=v});
+$("pn").textContent=S.name||L(37);$("lang").value=S.lang;$("name").placeholder=L(37);if(document.activeElement!==$("name"))$("name").value=S.name;
+const q=S.s;$("stats").textContent=[[26,S.pid],[27,fmt(q.e)],[28,fmt(q.s)],[29,q.b],[30,q.t],[31,q.m],[32,q.c]].map(a=>L(a[0])+": "+a[1]).join("\n");$("norank").textContent=db===null?L(34):db&&!top20.length?L(35):""}
+let db,uid,top20=[],sent="";
+function showRank(){$("rank").replaceChildren(...top20.map(d=>{const li=document.createElement("li"),v=d.data();li.textContent=String(v.name).slice(0,24)+" ("+String(v.pid).slice(0,12)+"): "+fmt(Number(v.spent)||0)+(d.id===uid?" · "+L(36):"");return li}))}
+async function send(){if(!db||!uid||S.b<0)return;const v={name:S.name||L(37),pid:S.pid,spent:Math.floor(S.s.s)},k=JSON.stringify(v);if(k===sent)return;sent=k;try{await db.doc("scores/"+uid).set(v)}catch(e){sent=""}}
+(async()=>{try{const u=await window.claude.use("user"),d=await window.claude.use("db");uid=u&&await u.id();db=d&&uid?d:null;if(db){db.collection("scores").orderBy("spent","desc").limit(20).onSnapshot(q=>{top20=q.docs;showRank()},()=>{db=null});setInterval(send,15000)}}catch(e){db=null}})();
+for(const k in T)$("lang").add(new Option(T[k][0],k));
+$("lang").onchange=e=>{S.lang=e.target.value;say("");draw();showRank();save()};
+$("name").oninput=e=>{S.name=e.target.value;draw();save()};
+function draw(){texts();const on=S.b>=0,now=Date.now();$("start").hidden=on;$("game").hidden=!on;
+$("pts").textContent=fmt(S.p);$("rate").textContent=fmt(rate())+" "+L(1);
+$("res").textContent=L(12)+": "+S.water.toFixed(1)+"% (×"+wm().toFixed(2)+"), "+L(13)+": "+S.m+(now<S.cat?", "+L(14)+": "+Math.ceil((S.cat-now)/1000):"");texts();
+if(!on)return;
+rows.forEach((b,i)=>{b.hidden=!open(i);if(b.hidden)return;const need=S.m<METAL[i],c=cost(i);
+const h="<span><b>"+NN[S.lang][S.b][i]+"</b><small>"+(need?L(15)+": "+METAL[i]:L(16)+" "+S.l[i]+", "+L(17)+": "+fmt(inc(i))+", ×2 → "+(Math.floor(S.l[i]/25)+1)*25)+"</small></span><b>"+fmt(c)+"</b>";
+if(b.h!==h){b.innerHTML=h;b.h=h}b.disabled=need||S.p<c});
+for(const k in S.cd){const left=Math.ceil((S.cd[k]-now)/1000),e=$(k);e.disabled=left>0;e.textContent=left>0?String(left):L({ice:6,ore:7,cat:8}[k])}}
+document.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{if(b.dataset.b==="0"){if(/claude/.test(location.hostname))b.outerHTML='<a style="color:var(--sea)" target="_blank" href="https://claude.ai/artifact/EQbEyoChLaVy4FTuX2f3Ev">Углерод: открыть →</a>';else location.href="carbon.html";return}S.b=1;draw();save()});
+let hit=0,zone=[0,0];
+function act(k,sec,text){if(Date.now()<S.cd[k])return;S.cd[k]=Date.now()+sec*1000;S.s[k==="cat"?"c":"m"]++;hit=30;zone=[Math.random()*6.28,Math.random()*1.6-.8];say(text);draw();save()}
+$("ice").onclick=()=>{if(Date.now()>=S.cd.ice)S.water=Math.min(90,S.water+2);act("ice",30,L(19))};
+$("ore").onclick=()=>{if(Date.now()>=S.cd.ore)S.m++;act("ore",20,L(20))};
+$("cat").onclick=()=>{if(Date.now()>=S.cd.cat)S.cat=Date.now()+45000;act("cat",120,L(21))};
+$("c").onclick=()=>{if(S.b<0)return;gain(1+rate()*.1);S.s.t++;draw()};
+$("mut").onclick=()=>{const g=20+rate()*30;gain(g);$("mut").hidden=true;say(L(22)+": +"+fmt(g));draw()};
+$("reset").onclick=()=>{if(Date.now()>armed){armed=Date.now()+4000;say(L(11));return}S=Object.assign(fresh(),{lang:S.lang,name:S.name,pid:S.pid,share:S.share,first:S.first});armed=0;say("");save();draw()};
+let last=Date.now(),n=0;
+setInterval(()=>{const now=Date.now();if(S.b>=0){dry(now-last);gain(rate()*(now-last)/1000);if(now>mutAt){$("mut").hidden=false;mutAt=now+60000+Math.random()*60000;setTimeout(()=>$("mut").hidden=true,12000)}}last=now;draw();if(++n%20==0&&S.b>=0)save()},250);
+const x=$("c").getContext("2d"),img=x.createImageData(200,200);
+const hash=(a,b,c)=>{const s=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5;return s-Math.floor(s)};
+function noise(a,b,c){const i=Math.floor(a),j=Math.floor(b),k=Math.floor(c),f=t=>t*t*(3-2*t),u=f(a-i),v=f(b-j),w=f(c-k),L=(p,q,t)=>p+(q-p)*t,h=(y,z)=>L(hash(i,j+y,k+z),hash(i+1,j+y,k+z),u);return L(L(h(0,0),h(1,0),v),L(h(0,1),h(1,1),v),w)}
+const W=256,H=128,map=new Float32Array(W*H);
+for(let j=0;j<H;j++)for(let i=0;i<W;i++){const a=i/W*6.2832,b=(j/H-.5)*3.1416,px=Math.cos(b)*Math.cos(a),py=Math.sin(b),pz=Math.cos(b)*Math.sin(a);let v=0;for(let o=0,f=2;o<4;o++,f*=2)v+=noise(px*f+9,py*f+9,pz*f+9)/2**(o+1);map[j*W+i]=v/.9375}
+let rot=0;
+function planet(){const d=img.data,sea=.2+S.water*.006,life=Math.min(S.l.slice(9).reduce((a,b)=>a+b,0)/60,1);
+for(let y=0;y<200;y++)for(let X=0;X<200;X++){const nx=(X-100)/96,ny=(y-100)/96,r=nx*nx+ny*ny,o=(y*200+X)*4;
+if(r>1){d[o]=80;d[o+1]=170;d[o+2]=220;d[o+3]=r<1.08?(1.08-r)*1500:0;continue}
+const nz=Math.sqrt(1-r),lat=Math.asin(ny),lon=(Math.atan2(nx,nz)+rot)%6.2832,h=map[Math.min(H-1,(lat/3.1416+.5)*H|0)*W+(lon/6.2832*W|0)];
+let c=h<sea?[12,45+h*90,80+h*120]:[95+h*70,75+h*60-life*5,55+h*30];
+if(h>=sea&&h<.66)c=[c[0]*(1-life*.7),c[1]*(1+life*.1),c[2]*(1-life*.4)];
+if(Math.abs(lat)>1.25)c=[220,232,238];
+if(Date.now()<S.cat||hit>0){const q=Math.hypot(Math.atan2(Math.sin(lon-zone[0]),Math.cos(lon-zone[0])),lat-zone[1]);if(q<.3)c=[230,110+q*200,40]}
+const light=Math.max(.08,-.45*nx-.35*ny+.82*nz);
+d[o]=c[0]*light;d[o+1]=c[1]*light;d[o+2]=c[2]*light;d[o+3]=255}
+x.putImageData(img,0,0)}
+if(!$("msg").textContent)say(L(2));planet();draw();
+const SH={ru:["Поделиться и получить бонус","Я выращиваю жизнь на своей планете","Ссылка скопирована","Бонус за репост"],en:["Share and get a bonus","I am growing life on my planet","Link copied","Share bonus"],no:["Del og få bonus","Jeg dyrker liv på planeten min","Lenken er kopiert","Delingsbonus"],et:["Jaga ja saa boonus","Kasvatan oma planeedil elu","Link kopeeritud","Jagamise boonus"],uk:["Поділитися й отримати бонус","Я вирощую життя на своїй планеті","Посилання скопійовано","Бонус за репост"],pl:["Udostępnij i odbierz bonus","Hoduję życie na swojej planecie","Skopiowano link","Bonus za udostępnienie"],ja:["シェアしてボーナス","自分の惑星で生命を育てています","リンクをコピーしました","シェアボーナス"]};
+const wait=()=>Math.max(0,(S.share||0)+864e5-Date.now());
+setInterval(()=>{const w=wait(),t=SH[S.lang][0]+(w?" ("+Math.ceil(w/36e5)+" h)":""),b=$("share");if(b.textContent!==t)b.textContent=t;b.disabled=w>0},300);
+$("share").onclick=async()=>{const url=/claude/.test(location.hostname)?"":location.origin+location.pathname,text=SH[S.lang][1]+": "+(S.name||L(37))+(url?" "+url:"");let copied=false;try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);copied=true}}catch(e){if(e.name==="AbortError")return;try{await navigator.clipboard.writeText(text);copied=true}catch(x){say(text);return}}if(wait())return;S.share=Date.now();const g=Math.max(100,rate()*1800);gain(g);let extra="";if(!S.first){S.first=1;S.m+=2;extra=", "+L(13)+" +2"}say((copied?SH[S.lang][2]+". ":"")+SH[S.lang][3]+": +"+fmt(g)+extra);draw();save()};
+setInterval(()=>{if(!matchMedia("(prefers-reduced-motion:reduce)").matches)rot+=.025;if(hit>0)hit--;planet()},80);
+</script>
+<script>
+// ===== Общий блок: значки, приглашения друзей, окно «Поделиться» =====
+// Порядок строк: приглашения, пояснение, копировать, контакты, место, поделиться, закрыть, скопировано, контакты недоступны
+const X={ru:"Пригласить друзей|Друг, дошедший до животных, даст +2% дохода, его друзья +0,3%, их друзья +0,05%. Не больше +25%. Начисление заработает, когда появится сервер.|Копировать ссылку|Из контактов|Место|Поделиться|Закрыть|Скопировано|Выбор контактов на этом устройстве недоступен",
+en:"Invite friends|A friend who reaches animals gives +2% income, their friends +0.3%, theirs +0.05%. Max +25%. Rewards start once we have a server.|Copy link|Contacts|Slot|Share|Close|Copied|Contact picker is not available on this device",
+no:"Inviter venner|En venn som når dyrene gir +2 % inntekt, deres venner +0,3 %, neste ledd +0,05 %. Maks +25 %. Belønning kommer når vi får en server.|Kopier lenke|Kontakter|Plass|Del|Lukk|Kopiert|Kontaktvalg er ikke tilgjengelig her",
+et:"Kutsu sõpru|Loomadeni jõudnud sõber annab +2% tulu, tema sõbrad +0,3%, nende sõbrad +0,05%. Kuni +25%. Boonus hakkab tööle serveriga.|Kopeeri link|Kontaktid|Koht|Jaga|Sulge|Kopeeritud|Kontaktide valik pole siin saadaval",
+uk:"Запросити друзів|Друг, який дійшов до тварин, дає +2% доходу, його друзі +0,3%, їхні друзі +0,05%. Не більше +25%. Нарахування запрацює із сервером.|Копіювати посилання|З контактів|Місце|Поділитися|Закрити|Скопійовано|Вибір контактів тут недоступний",
+pl:"Zaproś znajomych|Znajomy, który dojdzie do zwierząt, daje +2% dochodu, jego znajomi +0,3%, a ich znajomi +0,05%. Maks. +25%. Nagrody ruszą z serwerem.|Kopiuj link|Kontakty|Miejsce|Udostępnij|Zamknij|Skopiowano|Wybór kontaktów jest tu niedostępny",
+ja:"友達を招待|動物まで進んだ友達で収入+2%、その友達は+0.3%、さらにその友達は+0.05%。上限+25%。報酬はサーバー導入後に始まります。|リンクをコピー|連絡先|枠|シェア|閉じる|コピーしました|この端末では連絡先を選べません"};
+const tx=i=>(X[S.lang]||X.en).split("|")[i];
+const link=()=>/claude/.test(location.hostname)?"https://claude.ai/artifact/TGzNyRXicDSx1kLsDBtC3d":location.origin+location.pathname+"?ref="+S.pid;
+const el=(tag,text,fn)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(fn)e.onclick=fn;if(tag==="button")e.style.margin="3px";return e};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){prompt("",t);return false}};
+let bar=$("bar");
+if(!bar){ // в кремниевой версии панели ещё не было
+bar=el("div");bar.id="bar";bar.style.cssText="display:flex;justify-content:center;padding:6px";document.querySelector("main").prepend(bar);
+const d=document.querySelector("details");
+bar.append(el("button","⚙️",()=>{d.open=!d.open;d.scrollIntoView()}),el("button","🏆",()=>{d.open=true;$("rank").scrollIntoView()}));
+const ad=el("p");ad.style.textAlign="center";bar.after(ad);
+const b=el("button","📷",()=>{ad.textContent="Алексей - лучший из людей. Умный красивый и невероятно скромный.";b.disabled=true;setTimeout(()=>{ad.textContent="";b.disabled=false},29000)});bar.append(b)}
+$("share").style.display="none";
+// всплывающее окно
+const box=el("div"),win=el("div");box.hidden=true;
+box.style.cssText="position:fixed;inset:0;background:#000b;z-index:20;overflow:auto;padding:40px 12px";
+win.style.cssText="max-width:420px;margin:auto;background:var(--row);border-radius:12px;padding:14px;text-align:center";
+box.append(win);document.body.append(box);
+let onClose=null;
+function popup(title,fn){onClose=fn||null;win.replaceChildren(el("h3",title));box.hidden=false}
+const closer=()=>el("button",tx(6),()=>{box.hidden=true;if(onClose)onClose()});
+// приглашения: пять мест
+function refs(){popup(tx(0));S.friends=S.friends||[];win.append(el("p",tx(1)),el("button",tx(2),async()=>{if(await copy(link()))alertLine(tx(7))}));
+for(let i=0;i<5;i++){const row=el("div",(i+1)+". "+(S.friends[i]||tx(4))+" ");row.append(el("button",tx(3),async()=>{
+if(!navigator.contacts){alertLine(tx(8));return}
+try{const[c]=await navigator.contacts.select(["name","tel"]);if(!c)return;S.friends[i]=c.name[0];save();refs();if(c.tel&&c.tel[0])location.href="sms:"+c.tel[0]+"?body="+encodeURIComponent(link())}catch(e){alertLine(tx(8))}}));win.append(row)}
+win.append(note,closer())}
+const note=el("p");const alertLine=t=>note.textContent=t;
+// соцсети: бонус выдаётся после закрытия окна, если выбрана хотя бы одна
+function share(){let used=false;note.textContent="";
+popup(tx(5),()=>{if(!used||Date.now()<(S.share||0)+864e5)return;S.share=Date.now();const g=Math.max(100,rate()*1800);gain(g);say(SH[S.lang][3]+": +"+fmt(g));save()});
+const u=encodeURIComponent(link()),t=encodeURIComponent(SH[S.lang][1]);
+for(const[name,href]of[["Facebook","https://www.facebook.com/sharer/sharer.php?u="+u],["Instagram","https://www.instagram.com/"],["TikTok","https://www.tiktok.com/"],["WhatsApp","https://wa.me/?text="+t+"%20"+u],["Telegram","https://t.me/share/url?url="+u+"&text="+t],["X","https://twitter.com/intent/tweet?url="+u+"&text="+t],["VK","https://vk.com/share.php?url="+u],["LINE","https://social-plugins.line.me/lineit/share?url="+u],["Reddit","https://www.reddit.com/submit?url="+u+"&title="+t]])
+win.append(el("button",name,()=>{used=true;window.open(href,"_blank");if(name==="Instagram"||name==="TikTok")copy(SH[S.lang][1]+" "+link()).then(()=>alertLine(tx(7)))}));
+win.append(note,closer())}
+const br=el("button","👥",refs),bs=el("button","↗️",share);br.setAttribute("aria-label","Friends");bs.setAttribute("aria-label","Share");bar.append(br,bs);
+// ===== Установить на экран (первый значок) =====
+const I={ru:"Установить на экран|Android: меню браузера ⋮ → «Установить приложение». iPhone: «Поделиться» в Safari → «На экран Домой». Установите в начале игры: на iPhone у значка своё сохранение.",
+en:"Add to home screen|Android: browser menu ⋮ → Install app. iPhone: Share in Safari → Add to Home Screen. Install before you play: on iPhone the icon keeps its own save.",
+no:"Legg til på skjermen|Android: meny ⋮ → Installer app. iPhone: Del i Safari → Legg til på Hjem-skjerm. Installer før du spiller: iPhone-ikonet har egen lagring.",
+et:"Lisa avakuvale|Android: menüü ⋮ → Installi rakendus. iPhone: Safari Jaga → Lisa avakuvale. Paigalda enne mängimist: iPhone'i ikoonil on oma salvestus.",
+uk:"Додати на екран|Android: меню ⋮ → Встановити застосунок. iPhone: Поділитися в Safari → На Початковий екран. Встановіть до гри: на iPhone значок має своє збереження.",
+pl:"Dodaj do ekranu|Android: menu ⋮ → Zainstaluj aplikację. iPhone: Udostępnij w Safari → Do ekranu początkowego. Zainstaluj przed grą: na iPhonie ikona ma osobny zapis.",
+ja:"ホーム画面に追加|Android：メニュー⋮→アプリをインストール。iPhone：Safariの共有→ホーム画面に追加。iPhoneは保存が別なので、遊ぶ前に追加してください。"};
+let deferred=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e});
+const bi=el("button","📲",()=>{if(deferred){deferred.prompt();deferred=null;return}
+const[title,help]=(I[S.lang]||I.en).split("|");note.textContent="";popup(title);win.append(el("p",help),closer())});
+bi.setAttribute("aria-label","Install");bar.prepend(bi);
+// Игра уже открыта как приложение или только что установлена: значок не нужен
+if((window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true)bi.style.display="none";
+window.addEventListener("appinstalled",()=>{deferred=null;bi.style.display="none"});
+if("serviceWorker" in navigator&&!/claude/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+
+</script><script>
+// ===== Общий рейтинг (Supabase). Работает на сайте игры, не внутри claude.ai =====
+if(!/claude/.test(location.hostname)){
+const SB="https://zxewpomxkwcacobdaxlq.supabase.co",KEY_PUB="sb_publishable_SgyCVMA2HPm_Ty2X6p4Bkw_1VSlrmH5"; // публичный ключ
+const BRANCH="si",SES="evo_sb";
+const list=document.createElement("ol"),info=document.createElement("p");
+$("rank").style.display=$("norank").style.display="none";$("rank").after(info,list);
+let ses=null;try{ses=JSON.parse(localStorage.getItem(SES))}catch(e){}
+const api=(path,opt={})=>fetch(SB+path,{...opt,headers:{apikey:KEY_PUB,"Content-Type":"application/json",...opt.headers}});
+// анонимный вход: один раз, дальше только продление
+async function login(){
+if(ses&&ses.expires_at*1000>Date.now()+60000)return ses;
+let r=ses?await api("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:ses.refresh_token})}):null;
+if(!r||r.status===400)r=await api("/auth/v1/signup",{method:"POST",body:"{}"});
+if(!r.ok)throw new Error("login "+r.status);
+ses=await r.json();ses.expires_at=ses.expires_at||Date.now()/1000+ses.expires_in;
+try{localStorage.setItem(SES,JSON.stringify(ses))}catch(e){}return ses}
+async function send(){if(S.b<0)return;const s=await login();
+await api("/rest/v1/scores?on_conflict=user_id,branch",{method:"POST",headers:{Authorization:"Bearer "+s.access_token,Prefer:"resolution=merge-duplicates"},
+body:JSON.stringify({user_id:s.user.id,branch:BRANCH,pid:S.pid,name:(S.name||L(37)).slice(0,24),spent:Math.floor(S.s.s)})})}
+async function show(){const r=await api("/rest/v1/scores?branch=eq."+BRANCH+"&select=user_id,name,pid,spent&order=spent.desc&limit=100");
+if(!r.ok)throw new Error("top "+r.status);const rows=await r.json();info.textContent=rows.length?"":L(35);
+list.replaceChildren(...rows.map(v=>{const li=document.createElement("li");li.textContent=v.name+" ("+v.pid+"): "+fmt(v.spent)+(ses&&v.user_id===ses.user.id?" · "+L(36):"");return li}))}
+const sync=async()=>{try{await send();await show()}catch(e){info.textContent=L(34)}};
+setTimeout(sync,4000);setInterval(sync,65000);
+}
+</script></body></html>
