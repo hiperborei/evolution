@@ -112,7 +112,7 @@ if(Date.now()<S.cat||hit>0){const q=Math.hypot(Math.atan2(Math.sin(lon-zone[0]),
 const light=Math.max(.08,-.45*nx-.35*ny+.82*nz);
 d[o]=c[0]*light;d[o+1]=c[1]*light;d[o+2]=c[2]*light;d[o+3]=255}
 x.putImageData(img,0,0)}
-if(!$("msg").textContent)say(L(2));planet();draw();
+if(!$("msg").textContent)if(location.hash==="#si"&&S.b<0){S.b=1;save()}say(L(2));planet();draw();
 const SH={ru:["Поделиться и получить бонус","Я выращиваю жизнь на своей планете","Ссылка скопирована","Бонус за репост"],en:["Share and get a bonus","I am growing life on my planet","Link copied","Share bonus"],no:["Del og få bonus","Jeg dyrker liv på planeten min","Lenken er kopiert","Delingsbonus"],et:["Jaga ja saa boonus","Kasvatan oma planeedil elu","Link kopeeritud","Jagamise boonus"],uk:["Поділитися й отримати бонус","Я вирощую життя на своїй планеті","Посилання скопійовано","Бонус за репост"],pl:["Udostępnij i odbierz bonus","Hoduję życie na swojej planecie","Skopiowano link","Bonus za udostępnienie"],ja:["シェアしてボーナス","自分の惑星で生命を育てています","リンクをコピーしました","シェアボーナス"]};
 const wait=()=>Math.max(0,(S.share||0)+864e5-Date.now());
 setInterval(()=>{const w=wait(),t=SH[S.lang][0]+(w?" ("+Math.ceil(w/36e5)+" h)":""),b=$("share");if(b.textContent!==t)b.textContent=t;b.disabled=w>0},300);
@@ -137,7 +137,9 @@ let bar=$("bar");
 if(!bar){ // в кремниевой версии панели ещё не было
 bar=el("div");bar.id="bar";bar.style.cssText="display:flex;justify-content:center;padding:6px";document.querySelector("main").prepend(bar);
 const d=document.querySelector("details");
-bar.append(el("button","⚙️",()=>{d.open=!d.open;d.scrollIntoView()}),el("button","🏆",()=>{d.open=true;$("rank").scrollIntoView()}));
+// настройки и рейтинг открываются сверху, под значками
+const top=el("div");top.hidden=true;top.append(d.querySelector("h3"),$("norank"),$("rank"));bar.after(d,top);d.hidden=true;
+bar.append(el("button","⚙️",()=>{d.hidden=!d.hidden;d.open=!d.hidden;top.hidden=true;scrollTo(0,0)}),el("button","🏆",()=>{top.hidden=!top.hidden;d.hidden=true;scrollTo(0,0)}));
 const ad=el("p");ad.style.textAlign="center";bar.after(ad);
 const b=el("button","📷",()=>{ad.textContent="Алексей - лучший из людей. Умный красивый и невероятно скромный.";b.disabled=true;setTimeout(()=>{ad.textContent="";b.disabled=false},29000)});bar.append(b)}
 $("share").style.display="none";
@@ -209,4 +211,12 @@ list.replaceChildren(...rows.map(v=>{const li=document.createElement("li");li.te
 const sync=async()=>{try{await send();await show()}catch(e){info.textContent=L(34)}};
 setTimeout(sync,4000);setInterval(sync,65000);
 }
+</script><style>/* цвета этой версии */
+:root,:root:not([data-theme=light]),:root[data-theme=dark]{--bg:#150f26;--row:#261c42;--ink:#efe9ff;--dim:#b3a6d6;--sea:#b793ff;--ore:#f0a6e0;color-scheme:dark}
+#sky{background:#0d0719}
+</style>
+<script>
+// ===== Переключение между версиями =====
+{const b=document.createElement("button");b.textContent="🌿 🔄";b.setAttribute("aria-label","Switch version");b.style.margin="3px";
+b.onclick=()=>{save();if(/claude/.test(location.hostname))window.open("https://claude.ai/artifact/EQbEyoChLaVy4FTuX2f3Ev","_blank");else location.href="carbon.html"};$("bar").append(b)}
 </script></body></html>

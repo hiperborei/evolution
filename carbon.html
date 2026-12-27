@@ -242,4 +242,12 @@ list.replaceChildren(...rows.map(v=>{const li=document.createElement("li");li.te
 const sync=async()=>{try{await send();await show()}catch(e){info.textContent=L(34)}};
 setTimeout(sync,4000);setInterval(sync,65000);
 }
+</script><style>/* цвета этой версии */
+:root{--bg:#0a1a0f;--row:#14301d;--ink:#e8f5e9;--dim:#98b89e;--ore:#c9d650}
+button,input,select{border-color:#2f5a3a}
+</style>
+<script>
+// ===== Переключение между версиями =====
+{const b=document.createElement("button");b.textContent="💎 🔄";b.setAttribute("aria-label","Switch version");b.style.margin="3px";
+b.onclick=()=>{save();if(/claude/.test(location.hostname))window.open("https://claude.ai/artifact/TGzNyRXicDSx1kLsDBtC3d","_blank");else location.href="index.html#si"};$("bar").append(b)}
 </script></body></html>
