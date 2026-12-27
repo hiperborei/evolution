@@ -57,7 +57,7 @@ try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.lang==="zh")d.lang="en
 const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const fmt=n=>{if(n<1000)return String(Math.floor(n*10)/10);const u=["","тыс","млн","млрд","трлн"],i=Math.floor(Math.log10(n)/3);return i<5?(n/1000**i).toFixed(2)+" "+u[i]:n.toExponential(2)};
 const inc=i=>.2*4**i*S.l[i]*2**Math.floor(S.l[i]/25);
-const rate=()=>S.l.reduce((a,_,i)=>a+inc(i),0)*wm()*(Date.now()<S.cat?.7:1);
+const rate=()=>S.l.reduce((a,_,i)=>a+inc(i),1)*wm()*(Date.now()<S.cat?.7:1);
 const cost=i=>10*P(i)*1.15**S.l[i]*(Date.now()<S.cat?.75:1);
 const open=i=>!i||S.l[i]>0||S.l[i-1]>=5;
 const gain=g=>{S.p+=g;S.s.e+=g};
