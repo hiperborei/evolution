@@ -18,7 +18,8 @@ h1,h2{margin:2px}canvas{width:min(60vw,240px)}
 .up{display:flex;justify-content:space-between;gap:8px;width:100%;margin-bottom:6px;text-align:left}
 .up small{display:block;color:var(--dim)}
 .panel{text-align:left;overflow-wrap:anywhere}[hidden]{display:none!important}
-</style></head><body><main>
+</style><style>/* без увеличения экрана при быстрых нажатиях на iPhone */
+*{touch-action:manipulation}html{-webkit-text-size-adjust:100%}</style></head><body><main>
 <!-- Значки: настройки, рейтинг, реклама, поделиться -->
 <div id="bar"><button id="bSet" aria-label="Настройки">⚙️</button><button id="bTop" aria-label="Рейтинг">🏆</button><button id="bAd" aria-label="Реклама">📷</button><button id="share" aria-label="Поделиться"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M14 4l8 7-8 7v-4c-6 0-9 2-12 6 1-7 5-11 12-12z"/></svg></button></div>
 <p id="ad" hidden></p>
@@ -250,4 +251,7 @@ button,input,select{border-color:#2f5a3a}
 // ===== Переключение между версиями =====
 {const b=document.createElement("button");b.textContent="💎 🔄";b.setAttribute("aria-label","Switch version");b.style.margin="3px";
 b.onclick=()=>{save();if(/claude/.test(location.hostname))window.open("https://claude.ai/artifact/TGzNyRXicDSx1kLsDBtC3d","_blank");else location.href="index.html#si"};$("bar").append(b)}
+</script><script>
+// ===== Название игры вверху =====
+{const h=document.createElement("div");h.textContent="Углерод: эпохи жизни";h.style.cssText="text-align:center;font:700 22px Georgia,serif;color:var(--ore);padding-top:8px";$("bar").before(h)}
 </script></body></html>

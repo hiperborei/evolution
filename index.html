@@ -26,7 +26,8 @@ button:focus-visible{outline:2px solid var(--ore)}
 #mut{width:100%;background:var(--ore);color:var(--bg);font-weight:700}
 #msg{color:var(--sea);min-height:22px;margin:6px 0}
 [hidden]{display:none!important}
-</style></head><body><main>
+</style><style>/* без увеличения экрана при быстрых нажатиях на iPhone */
+*{touch-action:manipulation}html{-webkit-text-size-adjust:100%}</style></head><body><main>
 <div id="sky"><h2 id="pn"></h2><h1 id="pts">0</h1><div id="rate"></div><canvas id="c" width="200" height="200" aria-label="Планета: нажмите, чтобы получить очки"></canvas><div id="res"></div></div>
 <div id="start"><p data-t="3"></p><p><b>Кремний: самая спокойная, расслабленная версия. Углерод: динамичная, с эпохами.</b></p><div class="acts"><button data-b="0" data-t="4"></button><button data-b="1" data-t="5"></button></div></div>
 <div id="game" hidden>
@@ -219,4 +220,7 @@ setTimeout(sync,4000);setInterval(sync,65000);
 // ===== Переключение между версиями =====
 {const b=document.createElement("button");b.textContent="🌿 🔄";b.setAttribute("aria-label","Switch version");b.style.margin="3px";
 b.onclick=()=>{save();if(/claude/.test(location.hostname))window.open("https://claude.ai/artifact/EQbEyoChLaVy4FTuX2f3Ev","_blank");else location.href="carbon.html"};$("bar").append(b)}
+</script><script>
+// ===== Название игры вверху =====
+{const h=document.createElement("div");h.textContent="Первая молекула";h.style.cssText="text-align:center;font:700 22px Georgia,serif;color:var(--ore);padding-top:8px";$("bar").before(h)}
 </script></body></html>
