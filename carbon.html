@@ -19,7 +19,7 @@ h1,h2{margin:2px}canvas{width:min(60vw,240px)}
 .up small{display:block;color:var(--dim)}
 .panel{text-align:left;overflow-wrap:anywhere}[hidden]{display:none!important}
 </style><style>/* без увеличения экрана при быстрых нажатиях на iPhone */
-*{touch-action:manipulation}html{-webkit-text-size-adjust:100%}</style></head><body><main>
+*{touch-action:manipulation}html{-webkit-text-size-adjust:100%}</style><link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet"></head><body><main>
 <!-- Значки: настройки, рейтинг, реклама, поделиться -->
 <div id="bar"><button id="bSet" aria-label="Настройки">⚙️</button><button id="bTop" aria-label="Рейтинг">🏆</button><button id="bAd" aria-label="Реклама">📷</button><button id="share" aria-label="Поделиться"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M14 4l8 7-8 7v-4c-6 0-9 2-12 6 1-7 5-11 12-12z"/></svg></button></div>
 <p id="ad" hidden></p>
@@ -80,7 +80,7 @@ const fmt=n=>{if(n<1000)return String(n<100?Math.round(n*10)/10:Math.floor(n));c
 const say=t=>$("msg").textContent=t;
 // ===== 5. Доход: уровни, вода, металлы, катастрофа =====
 const wm=()=>S.water<=70?.5+(S.water-10)*.7/60:1.2-(S.water-70)*.01;
-const rate=()=>(1+S.l.reduce((a,l,i)=>a+gain1(i,l-1),0))*wm()*(1+S.m*.002)*(Date.now()<S.cat?.7:1);
+const rate=()=>(1+S.l.reduce((a,l,i)=>a+gain1(i,l-1),0))*(1+(window.refBonus||0)/100)*wm()*(1+S.m*.002)*(Date.now()<S.cat?.7:1);
 const cost=i=>(S.l[i]?price[i]*.3*1.15**(S.l[i]-1):price[i])*(Date.now()<S.cat?.75:1);
 const gain=g=>{S.p+=g;S.s.e+=g};
 const dry=ms=>S.water=Math.max(10,S.water-20*ms/864e5); // вода испаряется
@@ -152,15 +152,16 @@ setInterval(()=>{rot+=.025;if(hit>0)hit--;planet()},80);
 <script>
 // ===== Общий блок: значки, приглашения друзей, окно «Поделиться» =====
 // Порядок строк: приглашения, пояснение, копировать, контакты, место, поделиться, закрыть, скопировано, контакты недоступны
-const X={ru:"Пригласить друзей|Друг, дошедший до животных, даст +2% дохода, его друзья +0,3%, их друзья +0,05%. Не больше +25%. Начисление заработает, когда появится сервер.|Копировать ссылку|Из контактов|Место|Поделиться|Закрыть|Скопировано|Выбор контактов на этом устройстве недоступен",
-en:"Invite friends|A friend who reaches animals gives +2% income, their friends +0.3%, theirs +0.05%. Max +25%. Rewards start once we have a server.|Copy link|Contacts|Slot|Share|Close|Copied|Contact picker is not available on this device",
-no:"Inviter venner|En venn som når dyrene gir +2 % inntekt, deres venner +0,3 %, neste ledd +0,05 %. Maks +25 %. Belønning kommer når vi får en server.|Kopier lenke|Kontakter|Plass|Del|Lukk|Kopiert|Kontaktvalg er ikke tilgjengelig her",
-et:"Kutsu sõpru|Loomadeni jõudnud sõber annab +2% tulu, tema sõbrad +0,3%, nende sõbrad +0,05%. Kuni +25%. Boonus hakkab tööle serveriga.|Kopeeri link|Kontaktid|Koht|Jaga|Sulge|Kopeeritud|Kontaktide valik pole siin saadaval",
-uk:"Запросити друзів|Друг, який дійшов до тварин, дає +2% доходу, його друзі +0,3%, їхні друзі +0,05%. Не більше +25%. Нарахування запрацює із сервером.|Копіювати посилання|З контактів|Місце|Поділитися|Закрити|Скопійовано|Вибір контактів тут недоступний",
-pl:"Zaproś znajomych|Znajomy, który dojdzie do zwierząt, daje +2% dochodu, jego znajomi +0,3%, a ich znajomi +0,05%. Maks. +25%. Nagrody ruszą z serwerem.|Kopiuj link|Kontakty|Miejsce|Udostępnij|Zamknij|Skopiowano|Wybór kontaktów jest tu niedostępny",
-ja:"友達を招待|動物まで進んだ友達で収入+2%、その友達は+0.3%、さらにその友達は+0.05%。上限+25%。報酬はサーバー導入後に始まります。|リンクをコピー|連絡先|枠|シェア|閉じる|コピーしました|この端末では連絡先を選べません"};
+const X={ru:"Пригласить друзей|Друг, дошедший до животных, даст +2% дохода, его друзья +0,3%, их друзья +0,05%. Не больше +25%.|Копировать ссылку|Из контактов|Место|Поделиться|Закрыть|Скопировано|Выбор контактов на этом устройстве недоступен",
+en:"Invite friends|A friend who reaches animals gives +2% income, their friends +0.3%, theirs +0.05%. Max +25%.|Copy link|Contacts|Slot|Share|Close|Copied|Contact picker is not available on this device",
+no:"Inviter venner|En venn som når dyrene gir +2 % inntekt, deres venner +0,3 %, neste ledd +0,05 %. Maks +25 %.|Kopier lenke|Kontakter|Plass|Del|Lukk|Kopiert|Kontaktvalg er ikke tilgjengelig her",
+et:"Kutsu sõpru|Loomadeni jõudnud sõber annab +2% tulu, tema sõbrad +0,3%, nende sõbrad +0,05%. Kuni +25%.|Kopeeri link|Kontaktid|Koht|Jaga|Sulge|Kopeeritud|Kontaktide valik pole siin saadaval",
+uk:"Запросити друзів|Друг, який дійшов до тварин, дає +2% доходу, його друзі +0,3%, їхні друзі +0,05%. Не більше +25%.|Копіювати посилання|З контактів|Місце|Поділитися|Закрити|Скопійовано|Вибір контактів тут недоступний",
+pl:"Zaproś znajomych|Znajomy, który dojdzie do zwierząt, daje +2% dochodu, jego znajomi +0,3%, a ich znajomi +0,05%. Maks. +25%.|Kopiuj link|Kontakty|Miejsce|Udostępnij|Zamknij|Skopiowano|Wybór kontaktów jest tu niedostępny",
+ja:"友達を招待|動物まで進んだ友達で収入+2%、その友達は+0.3%、さらにその友達は+0.05%。上限+25%。|リンクをコピー|連絡先|枠|シェア|閉じる|コピーしました|この端末では連絡先を選べません"};
+const refQuery=()=>{try{return"?ref="+JSON.parse(localStorage.getItem("evo_sb")).user.id}catch(e){return""}};
 const tx=i=>(X[S.lang]||X.en).split("|")[i];
-const link=()=>/claude/.test(location.hostname)?"https://claude.ai/artifact/EQbEyoChLaVy4FTuX2f3Ev":location.origin+location.pathname+"?ref="+S.pid;
+const link=()=>/claude/.test(location.hostname)?"https://claude.ai/artifact/EQbEyoChLaVy4FTuX2f3Ev":location.origin+location.pathname+refQuery();
 const el=(tag,text,fn)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(fn)e.onclick=fn;if(tag==="button")e.style.margin="3px";return e};
 const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){prompt("",t);return false}};
 let bar=$("bar");
@@ -180,7 +181,7 @@ let onClose=null;
 function popup(title,fn){onClose=fn||null;win.replaceChildren(el("h3",title));box.hidden=false}
 const closer=()=>el("button",tx(6),()=>{box.hidden=true;if(onClose)onClose()});
 // приглашения: пять мест
-function refs(){popup(tx(0));S.friends=S.friends||[];win.append(el("p",tx(1)),el("button",tx(2),async()=>{if(await copy(link()))alertLine(tx(7))}));
+function refs(){popup(tx(0));S.friends=S.friends||[];win.append(el("p",tx(1)),el("h2","+"+(window.refBonus||0)+"%"),el("button",tx(2),async()=>{if(await copy(link()))alertLine(tx(7))}));
 for(let i=0;i<5;i++){const row=el("div",(i+1)+". "+(S.friends[i]||tx(4))+" ");row.append(el("button",tx(3),async()=>{
 if(!navigator.contacts){alertLine(tx(8));return}
 try{const[c]=await navigator.contacts.select(["name","tel"]);if(!c)return;S.friends[i]=c.name[0];save();refs();if(c.tel&&c.tel[0])location.href="sms:"+c.tel[0]+"?body="+encodeURIComponent(link())}catch(e){alertLine(tx(8))}}));win.append(row)}
@@ -234,7 +235,13 @@ if(!r||r.status===400)r=await api("/auth/v1/signup",{method:"POST",body:"{}"});
 if(!r.ok)throw new Error("login "+r.status);
 ses=await r.json();ses.expires_at=ses.expires_at||Date.now()/1000+ses.expires_in;
 try{localStorage.setItem(SES,JSON.stringify(ses))}catch(e){}return ses}
-async function send(){if(S.b<0)return;const s=await login();
+// приглашения: запоминаем, кто позвал, и получаем свой бонус
+const q=new URLSearchParams(location.search).get("ref");
+try{if(/^[0-9a-f-]{36}$/.test(q)&&!localStorage.getItem("evo_ref"))localStorage.setItem("evo_ref",q)}catch(e){}
+async function refs_sync(s){const done=BRANCH==="c"?S.l.length>=54:S.l[17]>0;
+const r=await api("/rest/v1/rpc/ref_sync",{method:"POST",headers:{Authorization:"Bearer "+s.access_token},body:JSON.stringify({p_ref:localStorage.getItem("evo_ref"),p_done:done})});
+if(r.ok)window.refBonus=Number(await r.json())||0}
+async function send(){if(S.b<0)return;const s=await login();await refs_sync(s);
 await api("/rest/v1/scores?on_conflict=user_id,branch",{method:"POST",headers:{Authorization:"Bearer "+s.access_token,Prefer:"resolution=merge-duplicates"},
 body:JSON.stringify({user_id:s.user.id,branch:BRANCH,pid:S.pid,name:(S.name||L(37)).slice(0,24),spent:Math.floor(S.s.s)})})}
 async function show(){const r=await api("/rest/v1/scores?branch=eq."+BRANCH+"&select=user_id,name,pid,spent&order=spent.desc&limit=100");
@@ -253,5 +260,18 @@ button,input,select{border-color:#2f5a3a}
 b.onclick=()=>{save();if(/claude/.test(location.hostname))window.open("https://claude.ai/artifact/TGzNyRXicDSx1kLsDBtC3d","_blank");else location.href="index.html#si"};$("bar").append(b)}
 </script><script>
 // ===== Название игры вверху =====
-{const h=document.createElement("div");h.textContent="Углерод: эпохи жизни";h.style.cssText="text-align:center;font:700 22px Georgia,serif;color:var(--ore);padding-top:8px";$("bar").before(h)}
-</script></body></html>
+{const h=document.createElement("div");h.textContent="Углерод: эпохи жизни";h.className="title";$("game").before(h)}
+</script><style>/* оформление */
+*{box-sizing:border-box}
+body{background-image:radial-gradient(1px 1px at 20% 30%,#fff8,#0000),radial-gradient(1px 1px at 70% 60%,#fff6,#0000),radial-gradient(2px 2px at 40% 80%,#fff5,#0000),radial-gradient(ellipse at 50% 0,var(--glow),#0000 60%);background-size:170px 190px,230px 210px,310px 290px,100% 100%}
+canvas{filter:drop-shadow(0 0 22px var(--glow));animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){canvas{animation:none}}
+#pts{font:400 40px "Russo One",sans-serif;color:var(--ore);text-shadow:0 0 18px var(--glow)}
+.title{font:400 24px "Russo One",sans-serif;text-align:center;margin:14px 0 8px;letter-spacing:1px;background:linear-gradient(90deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.up{padding:11px 14px;border:1px solid #fff1;background:linear-gradient(120deg,var(--row),#0000 160%)}
+.up:not(:disabled){border-color:var(--c1);box-shadow:0 0 14px var(--glow)}
+#bar button,#ice,#ore,#cat{border-radius:50%;width:48px;height:48px;padding:0;font-size:20px;border:1px solid var(--c1);background:var(--row)}
+:root{--glow:#4ade8055;--c1:#7ddc7a;--c2:#e2e65a}
+.up{border-radius:24px 8px 24px 8px}
+</style></body></html>
