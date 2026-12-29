@@ -184,7 +184,8 @@ const closer=()=>el("button",tx(6),()=>{box.hidden=true;if(onClose)onClose()});
 function refs(){popup(tx(0));S.friends=S.friends||[];win.append(el("p",tx(1)),el("h2","+"+(window.refBonus||0)+"%"),el("button",tx(2),async()=>{if(await copy(link()))alertLine(tx(7))}));
 for(let i=0;i<5;i++){const row=el("div",(i+1)+". "+(S.friends[i]||tx(4))+" ");row.append(el("button",tx(3),async()=>{
 if(!navigator.contacts){alertLine(tx(8));return}
-try{const[c]=await navigator.contacts.select(["name","tel"]);if(!c)return;S.friends[i]=c.name[0];save();refs();if(c.tel&&c.tel[0])location.href="sms:"+c.tel[0]+"?body="+encodeURIComponent(link())}catch(e){alertLine(tx(8))}}));win.append(row)}
+try{const[c]=await navigator.contacts.select(["name","tel"]);if(!c)return;S.friends[i]=c.name[0];save();refs();if(c.tel&&c.tel[0])location.href="sms:"+c.tel[0]+"?body="+encodeURIComponent(link())}catch(e){alertLine(tx(8))}}));if(S.friends[i]){const x=el("button","✕",()=>{S.friends[i]=null;save();refs()});x.setAttribute("aria-label","Remove");row.append(x)} // освободить место
+win.append(row)}
 win.append(note,closer())}
 const note=el("p");const alertLine=t=>note.textContent=t;
 // соцсети: бонус выдаётся после закрытия окна, если выбрана хотя бы одна
