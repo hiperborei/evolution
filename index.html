@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Первая молекула</title>
-<meta name="theme-color" content="#08151b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Эволюция">
+<meta name="theme-color" content="#08151b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Evolution">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="Игра-кликер об эволюции: от первой самовоспроизводящейся молекулы до клетки и царств жизни. Игрок копит очки, покупает улучшения, роняет метеориты на вращающуюся планету и переживает катастрофы.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -29,7 +29,7 @@ button:focus-visible{outline:2px solid var(--ore)}
 </style><style>/* без увеличения экрана при быстрых нажатиях на iPhone */
 *{touch-action:manipulation}html{-webkit-text-size-adjust:100%}</style><link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet"></head><body><main>
 <div id="sky"><h2 id="pn"></h2><h1 id="pts">0</h1><div id="rate"></div><canvas id="c" width="200" height="200" aria-label="Планета: нажмите, чтобы получить очки"></canvas><div id="res"></div></div>
-<div id="start"><p data-t="3"></p><p><b>Кремний: самая спокойная, расслабленная версия. Углерод: динамичная, с эпохами.</b></p><div class="acts"><button data-b="0" data-t="4"></button><button data-b="1" data-t="5"></button></div></div>
+<div id="start"><p data-t="3"></p><p><b id="warn"></b></p><div class="acts"><button data-b="0" data-t="4"></button><button data-b="1" data-t="5"></button></div></div>
 <div id="game" hidden>
 <div class="acts"><button id="ice" data-t="6"></button><button id="ore" data-t="7"></button><button id="cat" data-t="8"></button></div>
 <button id="share" style="width:100%;margin-bottom:6px"></button><button id="mut" hidden data-t="9"></button>
@@ -53,10 +53,10 @@ for(let k=0;k<31;k++)METAL.push(15+Math.floor(k/3));
 const P=i=>i<18?6**i:6**17*3.7**(i-17),KEY="evo1";
 const $=id=>document.getElementById(id);
 let S=fresh(),mutAt=Date.now()+40000,armed=0;
-function fresh(){return{water:50,lang:"ru",name:"",pid:"GEA-"+Math.random().toString(36).slice(2,8).toUpperCase(),s:{e:0,s:0,b:0,t:0,m:0,c:0},b:-1,p:0,l:Array(METAL.length).fill(0),w:0,m:0,cd:{ice:0,ore:0,cat:0},cat:0,t:Date.now()}}
+function fresh(){return{water:50,lang:({ru:"ru",en:"en",no:"no",nb:"no",nn:"no",et:"et",uk:"uk",pl:"pl",ja:"ja"})[String(navigator.language||"").slice(0,2)]||"en",name:"",pid:"GEA-"+Math.random().toString(36).slice(2,8).toUpperCase(),s:{e:0,s:0,b:0,t:0,m:0,c:0},b:-1,p:0,l:Array(METAL.length).fill(0),w:0,m:0,cd:{ice:0,ore:0,cat:0},cat:0,t:Date.now()}}
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.lang==="zh")d.lang="en";if(d&&d.l){S=Object.assign(S,d);if(d.water===undefined)S.water=Math.min(90,50+2*(d.w||0));while(S.l.length<METAL.length)S.l.push(0)}}catch(e){}
 const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const fmt=n=>{if(n<1000)return String(Math.floor(n*10)/10);const u=["","тыс","млн","млрд","трлн"],i=Math.floor(Math.log10(n)/3);return i<5?(n/1000**i).toFixed(2)+" "+u[i]:n.toExponential(2)};
+const fmt=n=>{if(n<1000)return String(Math.floor(n*10)/10);const u=S.lang==="ru"?["","тыс","млн","млрд","трлн"]:S.lang==="uk"?["","тис","млн","млрд","трлн"]:["","K","M","B","T"],i=Math.floor(Math.log10(n)/3);return i<5?(n/1000**i).toFixed(2)+" "+u[i]:n.toExponential(2)};
 const inc=i=>.2*4**i*S.l[i]*2**Math.floor(S.l[i]/25);
 const rate=()=>S.l.reduce((a,_,i)=>a+inc(i),1)*(1+(window.refBonus||0)/100)*wm()*(Date.now()<S.cat?.7:1);
 const cost=i=>10*P(i)*1.15**S.l[i]*(Date.now()<S.cat?.75:1);
@@ -143,7 +143,7 @@ const d=document.querySelector("details");
 const top=el("div");top.hidden=true;top.append(d.querySelector("h3"),$("norank"),$("rank"));bar.after(d,top);d.hidden=true;
 bar.append(el("button","⚙️",()=>{d.hidden=!d.hidden;d.open=!d.hidden;top.hidden=true;scrollTo(0,0)}),el("button","🏆",()=>{top.hidden=!top.hidden;d.hidden=true;scrollTo(0,0)}));
 const ad=el("p");ad.style.textAlign="center";bar.after(ad);
-const b=el("button","📷",()=>{ad.textContent="Алексей - лучший из людей. Умный красивый и невероятно скромный.";b.disabled=true;setTimeout(()=>{ad.textContent="";b.disabled=false},29000)});bar.append(b)}
+const b=el("button","📷",()=>{ad.textContent=window.AD[S.lang]||window.AD.en;b.disabled=true;setTimeout(()=>{ad.textContent="";b.disabled=false},29000)});bar.append(b)}
 $("share").style.display="none";
 // всплывающее окно
 const box=el("div"),win=el("div");box.hidden=true;
@@ -163,9 +163,16 @@ const note=el("p");const alertLine=t=>note.textContent=t;
 // соцсети: бонус выдаётся после закрытия окна, если выбрана хотя бы одна
 function share(){let used=false;note.textContent="";
 popup(tx(5),()=>{if(!used||Date.now()<(S.share||0)+864e5)return;S.share=Date.now();const g=Math.max(100,rate()*1800);gain(g);say(SH[S.lang][3]+": +"+fmt(g));save()});
-const u=encodeURIComponent(link()),t=encodeURIComponent(SH[S.lang][1]);
+// случайная «замануха»: картинка promoN.jpg и страница sN.html с этой картинкой
+const PR={"ru": "Я вырастил жизнь из одной молекулы. Сможешь дальше меня?|Динозавры уже ждут. Доберёшься до них раньше меня?|У меня своя планета. Заведи и ты!|Углерод или кремний? Выбери, из чего будет твоя жизнь.", "en": "I grew life from a single molecule. Can you get further?|The dinosaurs are waiting. Can you reach them before me?|I have my own planet. Get yours!|Carbon or silicon? Choose what your life is made of.", "no": "Jeg skapte liv fra ett molekyl. Kommer du lenger?|Dinosaurene venter. Når du dem før meg?|Jeg har min egen planet. Skaff deg din!|Karbon eller silisium? Velg hva livet ditt lages av.", "et": "Kasvatasin elu ühest molekulist. Kas jõuad kaugemale?|Dinosaurused ootavad. Kas jõuad nendeni enne mind?|Mul on oma planeet. Hangi endale ka!|Süsinik või räni? Vali, millest sinu elu tehakse.", "uk": "Я виростив життя з однієї молекули. Зможеш далі?|Динозаври вже чекають. Дістанешся до них раніше?|У мене своя планета. Заведи й ти!|Вуглець чи кремній? Обери, з чого буде твоє життя.", "pl": "Wyhodowałem życie z jednej cząsteczki. Zajdziesz dalej?|Dinozaury czekają. Dotrzesz do nich przede mną?|Mam własną planetę. Załóż swoją!|Węgiel czy krzem? Wybierz, z czego powstanie twoje życie.", "ja": "分子ひとつから生命を育てた。もっと先へ行ける？|恐竜が待っている。先にたどり着ける？|自分の惑星を持ったよ。あなたもどう？|炭素かケイ素か？生命の材料を選ぼう。"};
+const n=1+Math.floor(Math.random()*4),teaser=(PR[S.lang]||PR.en).split("|")[n-1];
+const url=/claude/.test(location.hostname)?link():new URL("s"+n+".html",location.href).href+refQuery();
+const u=encodeURIComponent(url),t=encodeURIComponent(teaser);
+let file=null;fetch("promo"+n+".jpg").then(r=>r.ok?r.blob():null).then(b=>{if(b)file=new File([b],"evolution.jpg",{type:"image/jpeg"})}).catch(()=>{});
+const img=el("img");img.src="promo"+n+".jpg";img.style.cssText="width:100%;border-radius:10px";img.onerror=()=>img.remove();win.append(img,el("p",teaser));
+win.append(el("button","🖼️ "+tx(5),async()=>{try{if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:teaser+" "+url});used=true}else if(await copy(teaser+" "+url)){used=true;alertLine(tx(7))}}catch(e){}}));
 for(const[name,href]of[["Facebook","https://www.facebook.com/sharer/sharer.php?u="+u],["Instagram","https://www.instagram.com/"],["TikTok","https://www.tiktok.com/"],["WhatsApp","https://wa.me/?text="+t+"%20"+u],["Telegram","https://t.me/share/url?url="+u+"&text="+t],["X","https://twitter.com/intent/tweet?url="+u+"&text="+t],["VK","https://vk.com/share.php?url="+u],["LINE","https://social-plugins.line.me/lineit/share?url="+u],["Reddit","https://www.reddit.com/submit?url="+u+"&title="+t]])
-win.append(el("button",name,()=>{used=true;window.open(href,"_blank");if(name==="Instagram"||name==="TikTok")copy(SH[S.lang][1]+" "+link()).then(()=>alertLine(tx(7)))}));
+win.append(el("button",name,()=>{used=true;window.open(href,"_blank");if(name==="Instagram"||name==="TikTok")copy(teaser+" "+url).then(()=>alertLine(tx(7)))}));
 win.append(note,closer())}
 const br=el("button","👥",refs),bs=el("button","↗️",share);br.setAttribute("aria-label","Friends");bs.setAttribute("aria-label","Share");bar.append(br,bs);
 // ===== Установить на экран (первый значок) =====
@@ -245,4 +252,14 @@ canvas{filter:drop-shadow(0 0 22px var(--glow));animation:float 6s ease-in-out i
 .up{clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);border-radius:0}
 #sky{background:radial-gradient(circle at 50% 55%,#3b1d6e,#0d0719 70%)}
 #ice,#ore,#cat{width:auto;border-radius:14px;font-size:14px;padding:4px}
-</style></body></html>
+</style><script>
+// Подсказка на стартовом экране на языке игрока
+{const W={ru:"Кремний: спокойная версия. Углерод: динамичная, с эпохами.",en:"Silicon: the relaxed version. Carbon: faster, with eras.",no:"Silisium: den rolige versjonen. Karbon: raskere, med epoker.",et:"Räni: rahulik versioon. Süsinik: kiirem, ajastutega.",uk:"Кремній: спокійна версія. Вуглець: динамічна, з епохами.",pl:"Krzem: spokojna wersja. Węgiel: szybsza, z epokami.",ja:"ケイ素：のんびり版。炭素：テンポが速く、時代があります。"};
+const w=()=>{const t=W[S.lang]||W.en;if($("warn").textContent!==t)$("warn").textContent=t};w();setInterval(w,500)}
+</script><style>#bar{flex-wrap:wrap}#bar button{width:44px;height:44px;white-space:nowrap;overflow:hidden;font-size:17px;margin:2px!important}#bar button[aria-label="Switch version"]{width:58px;border-radius:22px;font-size:14px}</style>
+<script>
+// ===== Перевод названия игры и надписи вместо рекламы =====
+window.AD={"ru": "Алексей - лучший из людей. Умный красивый и невероятно скромный.", "en": "Aleksei is the best of people: smart, handsome and incredibly modest.", "no": "Aleksei er det beste mennesket: smart, kjekk og utrolig beskjeden.", "et": "Aleksei on parim inimene: tark, ilus ja uskumatult tagasihoidlik.", "uk": "Олексій — найкращий з людей. Розумний, красивий і неймовірно скромний.", "pl": "Aleksei to najlepszy z ludzi: mądry, przystojny i niesamowicie skromny.", "ja": "アレクセイは最高の人間。賢くて、ハンサムで、信じられないほど謙虚。"};
+{const N={"ru": "Первая молекула", "en": "The First Molecule", "no": "Det første molekylet", "et": "Esimene molekul", "uk": "Перша молекула", "pl": "Pierwsza cząsteczka", "ja": "最初の分子"};
+const upd=()=>{const t=N[S.lang]||N.en,h=document.querySelector(".title");if(h&&h.textContent!==t)h.textContent=t;if(document.title!==t)document.title=t};upd();setInterval(upd,500)}
+</script></body></html>
