@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Углерод: эпохи жизни</title>
+<!doctype html><html translate="no" class="notranslate" lang="ru"><head><meta name="google" content="notranslate"><meta charset="utf-8"><title>Углерод: эпохи жизни</title>
 <meta name="theme-color" content="#08151b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Evolution">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="Игра-кликер об эволюции углеродной жизни по трём эпохам: от молекулы до первобытного человека. Вращающаяся планета, улучшения, метеориты и рейтинг.">
@@ -287,4 +287,12 @@ canvas{filter:drop-shadow(0 0 22px var(--glow));animation:float 6s ease-in-out i
 window.AD={"ru": "Алексей - лучший из людей. Умный красивый и невероятно скромный.", "en": "Aleksei is the best of people: smart, handsome and incredibly modest.", "no": "Aleksei er det beste mennesket: smart, kjekk og utrolig beskjeden.", "et": "Aleksei on parim inimene: tark, ilus ja uskumatult tagasihoidlik.", "uk": "Олексій — найкращий з людей. Розумний, красивий і неймовірно скромний.", "pl": "Aleksei to najlepszy z ludzi: mądry, przystojny i niesamowicie skromny.", "ja": "アレクセイは最高の人間。賢くて、ハンサムで、信じられないほど謙虚。"};
 {const N={"ru": "Углерод: эпохи жизни", "en": "Carbon: Ages of Life", "no": "Karbon: livets tidsaldre", "et": "Süsinik: elu ajastud", "uk": "Вуглець: епохи життя", "pl": "Węgiel: epoki życia", "ja": "炭素：生命の時代"};
 const upd=()=>{const t=N[S.lang]||N.en,h=document.querySelector(".title");if(h&&h.textContent!==t)h.textContent=t;if(document.title!==t)document.title=t};upd();setInterval(upd,500)}
+</script><script>
+// ===== Один язык на обе планеты; сообщаем браузеру, на каком языке страница =====
+{let l=null;try{l=localStorage.getItem("evo_lang")}catch(e){}
+if(l&&T[l])S.lang=l;
+const keep=()=>{try{localStorage.setItem("evo_lang",S.lang)}catch(e){}save()};
+$("lang").addEventListener("change",keep);
+const sw=document.querySelector('[aria-label="Switch version"]');if(sw)sw.addEventListener("click",keep,true);
+const mark=()=>{if(document.documentElement.lang!==S.lang)document.documentElement.lang=S.lang};mark();setInterval(mark,500)}
 </script></body></html>
