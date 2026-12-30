@@ -58,7 +58,7 @@ try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.lang==="zh")d.lang="en
 const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const fmt=n=>{if(n<1000)return String(Math.floor(n*10)/10);const u=S.lang==="ru"?["","тыс","млн","млрд","трлн"]:S.lang==="uk"?["","тис","млн","млрд","трлн"]:["","K","M","B","T"],i=Math.floor(Math.log10(n)/3);return i<5?(n/1000**i).toFixed(2)+" "+u[i]:n.toExponential(2)};
 const inc=i=>.2*4**i*S.l[i]*2**Math.floor(S.l[i]/25);
-const rate=()=>S.l.reduce((a,_,i)=>a+inc(i),1)*(1+(window.refBonus||0)/100)*wm()*(Date.now()<S.cat?.7:1);
+const rate=()=>S.l.reduce((a,_,i)=>a+inc(i),1)*(1+((window.refBonus||0)+(window.elBonus||0))/100)*wm()*(Date.now()<S.cat?.7:1);
 const cost=i=>10*P(i)*1.15**S.l[i]*(Date.now()<S.cat?.75:1);
 const open=i=>!i||S.l[i]>0||S.l[i-1]>=5;
 const gain=g=>{S.p+=g;S.s.e+=g};
@@ -171,6 +171,7 @@ const url=/claude/.test(location.hostname)?link():new URL("s"+n+".html",location
 const u=encodeURIComponent(url),t=encodeURIComponent(teaser);
 let file=null;fetch("promo"+n+".jpg").then(r=>r.ok?r.blob():null).then(b=>{if(b)file=new File([b],"evolution.jpg",{type:"image/jpeg"})}).catch(()=>{});
 const img=el("img");img.src="promo"+n+".jpg";img.style.cssText="width:100%;border-radius:10px";img.onerror=()=>img.remove();win.append(img,el("p",teaser));
+const dl=el("a","⬇️ JPG");dl.href="promo"+n+".jpg";dl.download="evolution.jpg";dl.style.cssText="display:inline-block;margin:6px;color:var(--ore);font-weight:700";win.append(dl); // сохранить картинку в телефон
 win.append(el("button","🖼️ "+tx(5),async()=>{try{if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:teaser+" "+url});used=true}else if(await copy(teaser+" "+url)){used=true;alertLine(tx(7))}}catch(e){}}));
 for(const[name,href]of[["Facebook","https://www.facebook.com/sharer/sharer.php?u="+u],["Instagram","https://www.instagram.com/"],["TikTok","https://www.tiktok.com/"],["WhatsApp","https://wa.me/?text="+t+"%20"+u],["Telegram","https://t.me/share/url?url="+u+"&text="+t],["X","https://twitter.com/intent/tweet?url="+u+"&text="+t],["VK","https://vk.com/share.php?url="+u],["LINE","https://social-plugins.line.me/lineit/share?url="+u],["Reddit","https://www.reddit.com/submit?url="+u+"&title="+t]])
 win.append(el("button",name,()=>{used=true;window.open(href,"_blank");if(name==="Instagram"||name==="TikTok")copy(teaser+" "+url).then(()=>alertLine(tx(7)))}));
@@ -224,6 +225,34 @@ body:JSON.stringify({user_id:s.user.id,branch:BRANCH,pid:S.pid,name:(S.name||L(3
 async function show(){const r=await api("/rest/v1/scores?branch=eq."+BRANCH+"&select=user_id,name,pid,spent&order=spent.desc&limit=100");
 if(!r.ok)throw new Error("top "+r.status);const rows=await r.json();info.textContent=rows.length?"":L(35);
 list.replaceChildren(...rows.map(v=>{const li=document.createElement("li");li.textContent=v.name+" ("+v.pid+"): "+fmt(v.spent)+(ses&&v.user_id===ses.user.id?" · "+L(36):"");return li}))}
+// ===== Учётная запись и сохранение прогресса на сервере =====
+const AW={"ru": "Учётная запись|Чтобы не пропал прогресс, лучше создайте учётную запись.|Логин (латиницей)|Пароль (от 6 знаков)|Создать|Войти|Прогресс сохранён|Не получилось: проверьте логин и пароль или выберите другой логин|Пароль восстановить нельзя, запишите его.", "en": "Account|Create an account so you don't lose your progress.|Login (Latin letters)|Password (6+ characters)|Create|Sign in|Progress saved|It didn't work: check login and password, or pick another login|The password can't be recovered, write it down.", "no": "Konto|Lag en konto så du ikke mister fremgangen.|Brukernavn|Passord (minst 6 tegn)|Opprett|Logg inn|Fremgangen er lagret|Det gikk ikke: sjekk brukernavn og passord|Passordet kan ikke gjenopprettes, skriv det ned.", "et": "Konto|Loo konto, et edenemine kaduma ei läheks.|Kasutajanimi (ladina tähtedega)|Parool (vähemalt 6 märki)|Loo|Logi sisse|Edenemine salvestatud|Ei õnnestunud: kontrolli nime ja parooli|Parooli ei saa taastada, kirjuta see üles.", "uk": "Обліковий запис|Щоб не втратити прогрес, краще створіть обліковий запис.|Логін (латиницею)|Пароль (від 6 знаків)|Створити|Увійти|Прогрес збережено|Не вдалося: перевірте логін і пароль|Пароль відновити не можна, запишіть його.", "pl": "Konto|Załóż konto, aby nie stracić postępu.|Login (litery łacińskie)|Hasło (min. 6 znaków)|Załóż|Zaloguj|Postęp zapisany|Nie udało się: sprawdź login i hasło|Hasła nie da się odzyskać, zapisz je.", "ja": "アカウント|進行状況を失わないように、アカウントを作りましょう。|ログイン名（半角英数字）|パスワード（6文字以上）|作成|ログイン|保存しました|失敗しました。ログイン名とパスワードを確認してください|パスワードは復元できません。控えておいてください。"};
+const aw=i=>(AW[S.lang]||AW.en).split("|")[i],get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const auth=s=>({Authorization:"Bearer "+s.access_token});
+function keepSession(j){j.expires_at=j.expires_at||Date.now()/1000+j.expires_in;ses=j;put(SES,JSON.stringify(j))}
+async function upload(){if(!get("evo_acc"))return;save();const s=await login(),data={};
+for(const k of["evo1","evoC","evo_lang","evo_el"]){const v=get(k);if(v)data[k]=v}
+const r=await api("/rest/v1/saves?on_conflict=user_id",{method:"POST",headers:{...auth(s),Prefer:"resolution=merge-duplicates"},body:JSON.stringify({user_id:s.user.id,data,updated_at:new Date().toISOString()})});
+if(!r.ok)throw new Error("save "+r.status)}
+async function account(name,pass,isNew){const email=name.toLowerCase()+"@hiperborei.github.io";
+if(isNew){const s=await login(),r=await api("/auth/v1/user",{method:"PUT",headers:auth(s),body:JSON.stringify({email,password:pass})});if(!r.ok)throw new Error("new")}
+const r=await api("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password:pass})});if(!r.ok)throw new Error("pass");
+keepSession(await r.json());put("evo_acc",name);
+if(isNew)return upload();
+const c=await api("/rest/v1/saves?select=data",{headers:auth(ses)}),rows=await c.json();
+if(rows[0]){for(const[k,v]of Object.entries(rows[0].data))put(k,v);Storage.prototype.setItem=()=>{};location.reload()}else await upload()}
+function form(){popup(aw(0));if(get("evo_acc")){win.append(el("p",get("evo_acc")+" ✔"),closer());return}
+const inp=(ph,type)=>{const i=el("input");i.placeholder=ph;i.type=type;i.style.cssText="width:100%;margin:4px 0;padding:8px";win.append(i);return i};
+win.append(el("p",aw(1)));const n=inp(aw(2),"text"),p=inp(aw(3),"password"),msg=el("p",aw(8));
+for(const[label,isNew]of[[aw(4),true],[aw(5),false]])win.append(el("button",label,async()=>{const name=n.value.trim();
+if(!/^[a-z0-9_.-]{3,20}$/i.test(name)||p.value.length<6){msg.textContent=aw(7);return}
+try{await account(name,p.value,isNew);msg.textContent=aw(6)}catch(e){msg.textContent=aw(7)}}));
+win.append(msg,closer())}
+const ba=el("button","👤",form);ba.setAttribute("aria-label","Account");$("bar").append(ba);
+// напоминание: при первом заходе и на каждом 10-м открытом уровне
+setInterval(()=>{if(get("evo_acc")||S.b<0||!box.hidden)return;const step=Math.floor(S.l.filter(x=>x>0).length/10),key="evo_ask_"+BRANCH,old=get(key);
+if(old===null||step>Number(old)){put(key,step);form()}},3000);
+setInterval(()=>upload().catch(()=>{}),60000);
 const sync=async()=>{try{await send();await show()}catch(e){info.textContent=L(34)}};
 setTimeout(sync,4000);setInterval(sync,65000);
 }
@@ -271,4 +300,4 @@ const keep=()=>{try{localStorage.setItem("evo_lang",S.lang)}catch(e){}save()};
 $("lang").addEventListener("change",keep);
 const sw=document.querySelector('[aria-label="Switch version"]');if(sw)sw.addEventListener("click",keep,true);
 const mark=()=>{if(document.documentElement.lang!==S.lang)document.documentElement.lang=S.lang};mark();setInterval(mark,500)}
-</script></body></html>
+</script><script src="js/elements.js"></script></body></html>
